@@ -7,7 +7,7 @@ def database_url() -> str:
     if not url:
         raise RuntimeError(
             "IDENTITY_LINK_DATABASE_URL is not set "
-            "(example: postgresql+psycopg2://postgres@127.0.0.1:5433/identity_link)"
+            "(example: postgresql+psycopg2://<user>:<password>@<db-host>:5432/identity_link)"
         )
     return url
 

@@ -15,9 +15,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 os.environ.setdefault("IDENTITY_LINK_TOKEN_SECRET", "test-secret-fabricated-not-a-real-key")
 TEST_DB = "identity_link_test"
-BASE_URL = os.environ.get(
-    "IDENTITY_LINK_TEST_BASE_URL", "postgresql+psycopg2://postgres@127.0.0.1:5433/postgres"
-)
+BASE_URL = os.environ["IDENTITY_LINK_TEST_BASE_URL"]
 
 base_url_obj = make_url(BASE_URL)
 TEST_DB_URL = base_url_obj.set(database=TEST_DB).render_as_string(hide_password=False)

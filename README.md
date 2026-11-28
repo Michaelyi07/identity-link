@@ -44,6 +44,7 @@ Endpoints: `POST /sdk/track`, `POST /sdk/set-user`, `POST /events/ingest`, `GET 
 
 ```bash
 export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://<user>:<password>@<db-host>:5432/identity_link_test"
+export IDENTITY_LINK_TEST_BASE_URL="postgresql+psycopg2://<user>:<password>@<db-host>:5432/postgres"
 export IDENTITY_LINK_TOKEN_SECRET="test-secret-fabricated-not-a-real-key"
 python -m pytest tests/ -q
 ```
