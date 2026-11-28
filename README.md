@@ -84,7 +84,7 @@ generated and persisted atomically.
 
 Stub limitations (by design in this ticket): `org_id`/`site_id` on requests are
 accepted and persisted as provided (defaults from `IDENTITY_LINK_DEFAULT_ORG_ID` /
-`IDENTITY_LINK_DEFAULT_SITE_ID`); tenant-level authorization/ validation belongs to
+`IDENTITY_LINK_DEFAULT_SITE_ID`, falling back to `org-demo-0000`/`site-demo-0000` when unset); tenant-level authorization/ validation belongs to
 a separate multi-tenant ticket and is not implemented here.
 
 ## Layout
