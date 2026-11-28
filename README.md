@@ -49,7 +49,7 @@ without installation via `pytest.ini` (`pythonpath = . src`).
 
 ```bash
 docker compose up -d db          # PostgreSQL 16 (postgres:16-alpine) on :5432
-export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://identity:identity@localhost:5432/identity_link"
+export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://identity:identity@<db-host>:5432/identity_link"
 export IDENTITY_LINK_TOKEN_SECRET="change-me"
 alembic upgrade head
 uvicorn identity_link.api:build_app --factory --host 0.0.0.0 --port 8000
