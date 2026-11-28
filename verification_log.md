@@ -3,7 +3,7 @@
 Environment (from `evidence/env_versions.txt`, recorded 2026-11-28):
 
 - Python 3.13.14 (MSC v.1944 64 bit, AMD64) on Windows
-- PostgreSQL 16.9 (Visual C++ build 1943, 64 bit) at `127.0.0.1:5433`
+- PostgreSQL 16.9 (Visual C++ build 1943, 64 bit) on loopback port 5433 (local instance)
 - fastapi 0.165.0 / sqlalchemy 2.1.8 / alembic 1.20.1 / psycopg2-binary 2.9.13 /
   httpx 0.28.1 / pydantic 2.14.4 / uvicorn 0.54.0 / pytest 9.2.0
 

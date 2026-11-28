@@ -25,14 +25,14 @@ created_at, created_by, updated_at, deleted_at (soft delete).
 
 | Variable | Purpose |
 |---|---|
-| `IDENTITY_LINK_DATABASE_URL` | SQLAlchemy URL, e.g. `postgresql+psycopg2://postgres@127.0.0.1:5433/identity_link` |
+| `IDENTITY_LINK_DATABASE_URL` | SQLAlchemy URL, e.g. `postgresql+psycopg2://<user>:<password>@<db-host>:5432/identity_link` |
 | `IDENTITY_LINK_TOKEN_SECRET` | HMAC secret for the member-token stub |
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
-export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://postgres@127.0.0.1:5433/identity_link"
+export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://<user>:<password>@<db-host>:5432/identity_link"
 export IDENTITY_LINK_TOKEN_SECRET="change-me"
 alembic upgrade head
 uvicorn identity_link.api:build_app --factory --host 0.0.0.0 --port 8000
@@ -43,7 +43,7 @@ Endpoints: `POST /sdk/track`, `POST /sdk/set-user`, `POST /events/ingest`, `GET 
 ## Test
 
 ```bash
-export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://postgres@127.0.0.1:5433/identity_link_test"
+export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://<user>:<password>@<db-host>:5432/identity_link_test"
 export IDENTITY_LINK_TOKEN_SECRET="test-secret-fabricated-not-a-real-key"
 python -m pytest tests/ -q
 ```
