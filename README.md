@@ -31,6 +31,7 @@ created_at, created_by, updated_at, deleted_at (soft delete).
 ## Run
 
 ```bash
+pip install -e .
 pip install -r requirements.txt
 export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://<user>:<password>@<db-host>:5432/identity_link"
 export IDENTITY_LINK_TOKEN_SECRET="change-me"
@@ -39,6 +40,10 @@ uvicorn identity_link.api:build_app --factory --host 0.0.0.0 --port 8000
 ```
 
 Endpoints: `POST /sdk/track`, `POST /sdk/set-user`, `POST /events/ingest`, `GET /health`.
+
+`pip install -e .` makes the `identity_link` package importable (src layout), which
+is required for `uvicorn` and recommended for `alembic`; the test suite works
+without installation via `pytest.ini` (`pythonpath = . src`).
 
 ## Test
 
@@ -76,6 +81,11 @@ generated and persisted atomically.
 | S2-CRM contact id | `sub` claim in the token payload | The verified token's `sub` is the S2-CRM contact id |
 | TRK-002 event schema | `track_event` table (event_type, anon_id, contact_id, props JSONB) | Align column set if TRK-008 lands a different schema |
 | TRK-009 aggregation | `identity_link/attribution.py` (attribution join) | The daily aggregation job calls these queries; aggregation itself is out of scope here |
+
+Stub limitations (by design in this ticket): `org_id`/`site_id` on requests are
+accepted and persisted as provided (defaults from `IDENTITY_LINK_DEFAULT_ORG_ID` /
+`IDENTITY_LINK_DEFAULT_SITE_ID`); tenant-level authorization/ validation belongs to
+a separate multi-tenant ticket and is not implemented here.
 
 ## Layout
 

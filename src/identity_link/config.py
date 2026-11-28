@@ -19,5 +19,8 @@ def token_secret() -> bytes:
     return secret.encode("utf-8")
 
 
-DEFAULT_ORG_ID = "org-demo-0000"
-DEFAULT_SITE_ID = "site-demo-0000"
+# Default org/site context (stub stage): read from env; per-request org/site
+# values are accepted and persisted as-is until the multi-tenant authz ticket
+# lands (documented as a stub limitation in README).
+DEFAULT_ORG_ID = os.environ.get("IDENTITY_LINK_DEFAULT_ORG_ID", "org-demo-0000")
+DEFAULT_SITE_ID = os.environ.get("IDENTITY_LINK_DEFAULT_SITE_ID", "site-demo-0000")

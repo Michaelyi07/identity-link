@@ -102,6 +102,10 @@ def build_app():
     def sdk_track(body: TrackIn, authorization: str | None = Header(default=None)):
         anon_id = _parse_uuid(body.anon_id, "anon_id")
         contact_id = _derive_contact_id(authorization)  # server-side only
+        if body.event_type == "auth_success" and contact_id is None:
+            raise HTTPException(
+                status_code=401, detail="auth_success requires a valid member token"
+            )
         session = session_factory()
         try:
             event = _insert_event(
@@ -114,10 +118,24 @@ def build_app():
                 site_id=body.site_id,
                 source="sdk",
             )
-            return {
+            response = {
                 "event_id": str(event.id),
                 "contact_id": str(contact_id) if contact_id else None,
             }
+            if body.event_type == "auth_success":
+                result = record_auth_success(
+                    session,
+                    anon_id=anon_id,
+                    contact_id=contact_id,
+                    source="auth_success",
+                    org_id=body.org_id,
+                    site_id=body.site_id,
+                )
+                response.update(
+                    link_status=result["status"],
+                    conflict_recorded=result["conflict_recorded"],
+                )
+            return response
         finally:
             session.close()
 

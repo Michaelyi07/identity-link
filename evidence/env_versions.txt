@@ -1,4 +1,4 @@
-Python 3.13.14
+Python 3.13.14 (3.13.14 (main, Jun 11 2026, 04:04:46) [MSC v.1944 64 bit (AMD64)]; same interpreter as the pytest run; the .workbuddy site-packages directory name (3.13.12) is an install-dir naming artifact, not a different interpreter)
 PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
 fastapi 0.165.0
 sqlalchemy 2.1.8

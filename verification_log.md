@@ -18,7 +18,7 @@ python -m pytest tests/ -v
 Raw output: `evidence/pytest_full_output.txt` (tail):
 
 ```
-======================= 31 passed, 3 warnings in 10.48s =======================
+============================= 34 passed in 13.20s =============================
 ```
 
 The suite runs against a real PostgreSQL 16 instance: conftest creates the test
@@ -41,7 +41,7 @@ reverted (`git checkout -- <file>`) and the full suite re-run green.
 
 | AC (ticket) | Test |
 |---|---|
-| 1. auth_success 后生成关联记录（测试） | `tests/test_link_service.py::test_ac1_auth_success_writes_link`, `::test_ac1_via_api_ingest`, `::test_ac1_via_api_set_user` |
+| 1. auth_success 后生成关联记录（测试） | `tests/test_link_service.py::test_ac1_auth_success_writes_link`, `::test_ac1_via_api_ingest`, `::test_ac1_via_api_set_user`, `::test_ac1_via_sdk_track_auth_success_writes_link` |
 | 2. 冲突关联被记录且原关联不变（测试） | `tests/test_link_service.py::test_ac2_conflict_recorded_and_original_intact`, `tests/test_concurrency.py::test_concurrent_auth_single_winner` |
 | 3. 原始事件表中的 contact_id 不被回填改写（测试） | `tests/test_raw_events.py::test_ac3_no_backfill_ever_rewrites_raw_events`, `::test_ac3_api_full_flow_leaves_raw_rows_unmodified` |
 

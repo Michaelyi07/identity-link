@@ -111,3 +111,49 @@ def test_auth_success_without_token_rejected(client):
     anon = str(uuid.uuid4())
     r = client.post("/events/ingest", json={"anon_id": anon, "event_type": "auth_success"})
     assert r.status_code == 401
+
+
+def test_ac1_via_sdk_track_auth_success_writes_link(client, session, token_factory):
+    """The /sdk/track entry point must also write the link on auth_success."""
+    cid, tok = token_factory()
+    anon = str(uuid.uuid4())
+    r = client.post(
+        "/sdk/track",
+        json={"anon_id": anon, "event_type": "auth_success"},
+        headers={"Authorization": f"Bearer {tok}"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["link_status"] == "linked"
+    assert body["conflict_recorded"] is False
+    links = _links(session)
+    assert len(links) == 1
+    assert str(links[0].contact_id) == cid
+
+
+def test_sdk_track_auth_success_without_token_rejected(client):
+    anon = str(uuid.uuid4())
+    r = client.post("/sdk/track", json={"anon_id": anon, "event_type": "auth_success"})
+    assert r.status_code == 401
+
+
+def test_sdk_track_auth_success_conflict_path(client, session, token_factory):
+    """A second, different contact on the same anon_id via /sdk/track records a conflict."""
+    anon = str(uuid.uuid4())
+    cid1, tok1 = token_factory()
+    cid2, tok2 = token_factory()
+    r1 = client.post(
+        "/sdk/track",
+        json={"anon_id": anon, "event_type": "auth_success"},
+        headers={"Authorization": f"Bearer {tok1}"},
+    )
+    r2 = client.post(
+        "/sdk/track",
+        json={"anon_id": anon, "event_type": "auth_success"},
+        headers={"Authorization": f"Bearer {tok2}"},
+    )
+    assert r1.json()["link_status"] == "linked"
+    assert r2.json()["link_status"] == "conflict"
+    assert r2.json()["conflict_recorded"] is True
+    assert len(_links(session)) == 1
+    assert len(_conflicts(session)) == 1
