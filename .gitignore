@@ -8,3 +8,4 @@ evidence/precheck_result_*.json
 evidence/solution_text.txt
 src/identity_link.egg-info/
 *.egg-info/
+evidence/submit_*.py
