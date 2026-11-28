@@ -59,3 +59,33 @@ def test_concurrent_auth_single_winner(clean_tables):
 
     for eng in engines:
         eng.dispose()
+
+
+def test_race_safe_insert_mechanism_is_on_conflict_do_nothing(clean_tables):
+    """Mechanism-level guard: the race path must emit INSERT ... ON CONFLICT (anon_id)
+    DO NOTHING (deterministic capture, independent of thread timing)."""
+    from sqlalchemy import event
+
+    statements = []
+
+    def capture(conn, cursor, statement, parameters, context, executemany):
+        if "INSERT INTO track_identity_link" in statement:
+            statements.append(statement)
+
+    listener = event.listen(clean_tables, "before_cursor_execute", capture)
+    try:
+        session = Session(clean_tables)
+        try:
+            result = record_auth_success(
+                session, anon_id=uuid.uuid4(), contact_id=uuid.uuid4(), source="auth_success"
+            )
+            assert result["status"] == "linked"
+        finally:
+            session.close()
+    finally:
+        event.remove(clean_tables, "before_cursor_execute", capture)
+
+    assert statements, "no INSERT INTO track_identity_link was emitted"
+    assert any("ON CONFLICT (ANON_ID) DO NOTHING" in s.upper() for s in statements), (
+        f"race-safe insert missing: {statements[0][:200]}"
+    )

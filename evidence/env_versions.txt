@@ -1,0 +1,10 @@
+Python 3.13.14
+PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+fastapi 0.165.0
+sqlalchemy 2.1.8
+alembic 1.20.1
+psycopg2-binary 2.9.13
+httpx 0.28.1
+pydantic 2.14.4
+uvicorn 0.54.0
+pytest 9.2.0
