@@ -12,6 +12,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from . import config
 from .db import new_uuid
 from .models import IdentityLinkConflict, TrackIdentityLink
 
@@ -24,14 +25,18 @@ def record_auth_success(
     anon_id: uuid.UUID,
     contact_id: uuid.UUID,
     source: str = "auth_success",
-    org_id: str = "org-demo-0000",
-    site_id: str = "site-demo-0000",
+    org_id: str | None = None,
+    site_id: str | None = None,
 ) -> dict:
     """Write the link for an auth_success. Returns {"status": linked|already_linked|conflict, ...}.
 
     Race-safe: the first committer wins the UNIQUE(anon_id) slot; the loser
     records a conflict row instead of touching the winner's link.
+    org_id/site_id default to the env-provided context (config.py), never
+    hardcoded literals in this signature.
     """
+    org_id = org_id or config.DEFAULT_ORG_ID
+    site_id = site_id or config.DEFAULT_SITE_ID
     existing = _find_link(session, anon_id)
     if existing is not None:
         return _resolve_against_winner(session, existing, anon_id, contact_id, source)

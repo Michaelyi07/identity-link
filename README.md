@@ -45,6 +45,22 @@ Endpoints: `POST /sdk/track`, `POST /sdk/set-user`, `POST /events/ingest`, `GET 
 is required for `uvicorn` and recommended for `alembic`; the test suite works
 without installation via `pytest.ini` (`pythonpath = . src`).
 
+## Offline / containerized run
+
+```bash
+docker compose up -d db          # PostgreSQL 16 (postgres:16-alpine) on :5432
+export IDENTITY_LINK_DATABASE_URL="postgresql+psycopg2://identity:identity@localhost:5432/identity_link"
+export IDENTITY_LINK_TOKEN_SECRET="change-me"
+alembic upgrade head
+uvicorn identity_link.api:build_app --factory --host 0.0.0.0 --port 8000
+```
+
+Deterministic self-test subset (no database, no network):
+
+```bash
+python -m pytest tests/test_sdk_anon_id.py "tests/test_attribution.py::test_sdk_set_user_sends_token_and_anon_id" "tests/test_attribution.py::test_sdk_track_without_token_omits_auth_header" -q
+```
+
 ## Test
 
 ```bash
