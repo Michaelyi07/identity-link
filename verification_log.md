@@ -18,7 +18,7 @@ python -m pytest tests/ -v
 Raw output: `evidence/pytest_full_output.txt` (tail):
 
 ```
-============================= 34 passed in 13.20s =============================
+============================= 34 passed in 11.83s =============================
 ```
 
 The suite runs against a real PostgreSQL 16 instance: conftest creates the test

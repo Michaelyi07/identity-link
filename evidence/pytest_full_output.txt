@@ -42,4 +42,4 @@ tests/test_server_identity.py::test_garbage_token_contact_id_unset PASSED [ 94%]
 tests/test_server_identity.py::test_expired_token_contact_id_unset PASSED [ 97%]
 tests/test_server_identity.py::test_tampered_token_rejected PASSED       [100%]
 
-============================= 34 passed in 13.20s =============================
+============================= 34 passed in 11.83s =============================

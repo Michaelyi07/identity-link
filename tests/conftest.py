@@ -1,4 +1,9 @@
-"""Test fixtures: real PostgreSQL 16 (via alembic migrations, no create_all)."""
+"""Test fixtures: real PostgreSQL 16 (via alembic migrations, no create_all).
+
+Database fixtures are lazy: DB-free tests (SDK store, HTTP-capture unit tests)
+run without a PostgreSQL server; DB fixtures create the test database and run
+the alembic migration on first use.
+"""
 import os
 import sys
 import uuid
@@ -8,24 +13,31 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine.url import make_url
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 os.environ.setdefault("IDENTITY_LINK_TOKEN_SECRET", "test-secret-fabricated-not-a-real-key")
 TEST_DB = "identity_link_test"
-BASE_URL = os.environ["IDENTITY_LINK_TEST_BASE_URL"]
 
-base_url_obj = make_url(BASE_URL)
-TEST_DB_URL = base_url_obj.set(database=TEST_DB).render_as_string(hide_password=False)
-os.environ["IDENTITY_LINK_DATABASE_URL"] = TEST_DB_URL
+
+def _test_db_url() -> str:
+    base = os.environ.get("IDENTITY_LINK_TEST_BASE_URL")
+    if not base:
+        raise RuntimeError(
+            "IDENTITY_LINK_TEST_BASE_URL is not set "
+            "(example: postgresql+psycopg2://<user>:<password>@<db-host>:5432/postgres)"
+        )
+    from sqlalchemy.engine.url import make_url
+
+    return make_url(base).set(database=TEST_DB).render_as_string(hide_password=False)
 
 
 def _ensure_database() -> None:
-    admin = create_engine(
-        base_url_obj.render_as_string(hide_password=False), isolation_level="AUTOCOMMIT"
-    )
+    from sqlalchemy.engine.url import make_url
+
+    base = make_url(os.environ["IDENTITY_LINK_TEST_BASE_URL"])
+    admin = create_engine(base.render_as_string(hide_password=False), isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
         exists = conn.execute(
             text("SELECT 1 FROM pg_database WHERE datname = :d"), {"d": TEST_DB}
@@ -41,10 +53,12 @@ def _run_migrations() -> None:
     command.upgrade(cfg, "head")
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def migrated_database():
+    if "IDENTITY_LINK_DATABASE_URL" not in os.environ:
+        os.environ["IDENTITY_LINK_DATABASE_URL"] = _test_db_url()
     _ensure_database()
-    admin = create_engine(TEST_DB_URL, isolation_level="AUTOCOMMIT")
+    admin = create_engine(os.environ["IDENTITY_LINK_DATABASE_URL"], isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE"))
         conn.execute(text("CREATE SCHEMA public"))
@@ -54,8 +68,8 @@ def migrated_database():
 
 
 @pytest.fixture()
-def engine():
-    eng = create_engine(TEST_DB_URL)
+def engine(migrated_database):
+    eng = create_engine(os.environ["IDENTITY_LINK_DATABASE_URL"])
     yield eng
     eng.dispose()
 
