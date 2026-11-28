@@ -58,7 +58,7 @@ uvicorn identity_link.api:build_app --factory --host 0.0.0.0 --port 8000
 Deterministic self-test subset (no database, no network):
 
 ```bash
-python -m pytest tests/test_sdk_anon_id.py "tests/test_attribution.py::test_sdk_set_user_sends_token_and_anon_id" "tests/test_attribution.py::test_sdk_track_without_token_omits_auth_header" -q
+python -m pytest   tests/test_sdk_anon_id.py::test_first_launch_generates_v4   tests/test_sdk_anon_id.py::test_reused_on_relaunch   tests/test_sdk_anon_id.py::test_corrupted_store_regenerated   tests/test_sdk_anon_id.py::test_non_v4_id_regenerated   tests/test_attribution.py::test_sdk_set_user_sends_token_and_anon_id   tests/test_attribution.py::test_sdk_track_without_token_omits_auth_header   -q
 ```
 
 ## Test
